@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "نبض لايف - منصة البث المباشر والتواصل",
+  "short_name": "نبض لايف",
+  "description": "منصة بث مباشر، غرف صوتية، وتحديات تفاعلية باللغة العربية",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090f",
+  "theme_color": "#ec4899",
+  "dir": "rtl",
+  "lang": "ar",
+  "categories": ["social", "entertainment"],
+  "icons": [
+    { "src": "/icons/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
