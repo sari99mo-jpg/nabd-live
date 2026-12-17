@@ -32,7 +32,6 @@ export function AdminDashboardClient({ initialData, initialUsers }: { initialDat
   const [users, setUsers] = useState<UserProfile[]>(initialUsers);
   const [userSearch, setUserSearch] = useState("");
   const [busy, setBusy] = useState(false);
-   text: string } | null>(null);
 
   const [selectedUserForBalance, setSelectedUserForBalance] = useState<UserProfile | null>(null);
   const [coinsDeltaInput, setCoinsDeltaInput] = useState("0");
