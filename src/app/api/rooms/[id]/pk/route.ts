@@ -24,16 +24,18 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     if (!room || room.status !== "live") return NextResponse.json({ error: "الغرفة غير متاحة." }, { status: 404 });
 
     const { action, duration_minutes: mins } = parsed.data;
+    const durationMins = typeof mins === "number" && Number.isFinite(mins) && mins > 0 ? mins : 5;
+
     if (action === "join_opponent") {
       if (room.host_id === user.id) return NextResponse.json({ error: "أنت بالفعل المذيع الأساسي." }, { status: 400 });
       if (room.pk_opponent_id && room.pk_opponent_id !== user.id) return NextResponse.json({ error: "يوجد منافس آخر حالياً." }, { status: 409 });
-      const { data: updated, error } = await service.from("rooms").update({ room_type: "pk", pk_opponent_id: user.id, pk_host_score: 0, pk_opponent_score: 0, pk_ends_at: new Date(Date.now() + mins * 60 * 1000).toISOString() }).eq("id", id).select("*").single();
+      const { data: updated, error } = await service.from("rooms").update({ room_type: "pk", pk_opponent_id: user.id, pk_host_score: 0, pk_opponent_score: 0, pk_ends_at: new Date(Date.now() + durationMins * 60 * 1000).toISOString() }).eq("id", id).select("*").single();
       if (error) return NextResponse.json({ error: error.message }, { status: 400 });
       return NextResponse.json({ room: updated });
     }
     if (action === "restart_round") {
       if (room.host_id !== user.id) return NextResponse.json({ error: "فقط المذيع يبدأ جولة جديدة." }, { status: 403 });
-      const { data: updated, error } = await service.from("rooms").update({ pk_host_score: 0, pk_opponent_score: 0, pk_ends_at: new Date(Date.now() + mins * 60 * 1000).toISOString() }).eq("id", id).select("*").single();
+      const { data: updated, error } = await service.from("rooms").update({ pk_host_score: 0, pk_opponent_score: 0, pk_ends_at: new Date(Date.now() + durationMins * 60 * 1000).toISOString() }).eq("id", id).select("*").single();
       if (error) return NextResponse.json({ error: error.message }, { status: 400 });
       return NextResponse.json({ room: updated });
     }
