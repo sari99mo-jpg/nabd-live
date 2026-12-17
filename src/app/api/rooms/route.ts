@@ -43,8 +43,9 @@ export async function POST(request: Request) {
     if (isActivelyBanned) return NextResponse.json({ error: "حسابك محظور ولا يمكنك إنشاء غرفة بث." }, { status: 403 });
 
     await supabase.from("rooms").update({ status: "ended", ended_at: new Date().toISOString() }).eq("host_id", user.id).eq("status", "live");
+    const micCount = typeof parsed.data.mic_count === "number" && Number.isFinite(parsed.data.mic_count) && parsed.data.mic_count > 0 ? parsed.data.mic_count : 8;
     const micSlots: MicSlot[] = parsed.data.room_type === "audio"
-      ? Array.from({ length: parsed.data.mic_count }, (_, index) => ({
+      ? Array.from({ length: micCount }, (_, index) => ({
           index, user_id: index === 0 ? profile.id : null, display_name: index === 0 ? profile.display_name : null,
           avatar_url: index === 0 ? profile.avatar_url : null, is_muted: false, is_locked: false,
         }))
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
     const { data: createdRoom, error: insertError } = await supabase.from("rooms").insert({
       host_id: user.id, title: parsed.data.title, cover_url: parsed.data.cover_url || profile.avatar_url,
       room_type: parsed.data.room_type, status: "live", livekit_room_name: `room_${user.id.slice(0, 8)}_${Date.now()}`,
-      viewer_count: 1, mic_count: parsed.data.mic_count, mic_slots: micSlots, mic_requests: [],
+      viewer_count: 1, mic_count: micCount, mic_slots: micSlots, mic_requests: [],
       pk_ends_at: parsed.data.room_type === "pk" ? new Date(Date.now() + 5 * 60 * 1000).toISOString() : null,
     }).select("*").single();
 
