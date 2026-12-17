@@ -39,7 +39,8 @@ export async function PATCH(request: Request) {
     }
     if (d.action === "ban") {
       if (d.user_id === auth.admin.id) return NextResponse.json({ error: "لا يمكنك حظر حساب المدير الحالي." }, { status: 400 });
-      const bannedUntil = d.ban_hours > 0 ? new Date(Date.now() + d.ban_hours * 60 * 60 * 1000).toISOString() : null;
+      const banHours = Number(d.ban_hours ?? 0);
+      const bannedUntil = banHours > 0 ? new Date(Date.now() + banHours * 60 * 60 * 1000).toISOString() : null;
       const { data, error } = await service.from("users").update({ is_banned: true, ban_reason: d.ban_reason, banned_until: bannedUntil }).eq("id", d.user_id).select("*").single();
       if (error) return NextResponse.json({ error: error.message }, { status: 400 });
       return NextResponse.json({ user: data });
