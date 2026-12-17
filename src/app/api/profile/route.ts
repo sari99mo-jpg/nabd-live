@@ -15,8 +15,10 @@ export async function PATCH(request: Request) {
     const parsed = await parseJsonBody(request, profileUpdateSchema);
     if (!parsed.ok) return parsed.response;
 
-    const updatePayload: { display_name: string; bio: string; avatar_url: string | null; username?: string } = {
-      display_name: parsed.data.display_name, bio: parsed.data.bio, avatar_url: parsed.data.avatar_url || null,
+    const updatePayload: { display_name: string; bio?: string; avatar_url: string | null; username?: string } = {
+      display_name: parsed.data.display_name,
+      ...(parsed.data.bio !== undefined ? { bio: parsed.data.bio } : {}),
+      avatar_url: parsed.data.avatar_url || null,
     };
     if (parsed.data.username) updatePayload.username = parsed.data.username;
 
