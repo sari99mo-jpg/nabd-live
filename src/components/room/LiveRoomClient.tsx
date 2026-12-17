@@ -273,7 +273,7 @@ export function LiveRoomClient({ initialRoom, currentUser, initialFollowing }: L
             {room.room_type === "video" && <HostVideoView room={room} />}
             {room.room_type === "audio" && <AudioStage hostId={room.host_id} currentUserId={currentUser.id} micSlots={room.mic_slots} micRequests={room.mic_requests} onMicAction={handleMicAction} />}
             {room.room_type === "pk" && <PkArena room={room} currentUserId={currentUser.id} onJoinOpponent={() => handlePkAction("join_opponent")} onRestartRound={() => handlePkAction("restart_round")} actionLoading={actionLoading} />}
-            {canPublish && room.room_type !== "audio" && <div className="absolute bottom-64 start-4 z-30"><PublisherControls isVideoRoom={room.room_type !== "audio"} /></div>}
+            {canPublish && room.room_type !== "audio" && <div className="absolute bottom-64 start-4 z-30"><PublisherControls isVideoRoom={room.room_type === "video"} /></div>}
           </LiveKitRoom>
         )}
       </div>
